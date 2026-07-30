@@ -41,6 +41,35 @@ http://127.0.0.1:8021/medicine_table.html
 - Фильтр уверенности помогает найти записи, которые стоит перепроверить: `medium` или `low`.
 - Клик по картинке открывает JPEG-превью крупнее.
 - Клик по имени файла открывает исходный HEIC, если браузер умеет его показывать.
+- Кнопка `Copy link` копирует прямую ссылку на конкретное лекарство. Эту ссылку можно отправить в чат или попросить ChatGPT найти/дать ссылку на лекарство.
+
+Пример прямой ссылки на строку:
+
+```text
+https://eugenefacecontrol.github.io/Medicine/medicine_table.html#med-img_8957
+```
+
+Также можно открыть таблицу сразу с поиском:
+
+```text
+https://eugenefacecontrol.github.io/Medicine/medicine_table.html?q=цетрин
+```
+
+## Как быстро запушить изменения
+
+Если через ChatGPT или руками добавили лекарство/картинки/описание, можно закоммитить и запушить Pages-файлы одной командой:
+
+```powershell
+.\push-pages.ps1 "Add new medicine"
+```
+
+Скрипт делает:
+
+```powershell
+git add medicine_table.html medicine_index.json README.md .gitignore .nojekyll push-pages.ps1 _previews_full "First box" "Second box"
+git commit -m "..."
+git push
+```
 
 ## Если порт занят
 

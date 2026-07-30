@@ -196,6 +196,32 @@
       color: var(--warn);
     }
 
+    .row-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 32px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 6px 9px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      cursor: pointer;
+      font: inherit;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .row-link:hover {
+      border-color: var(--accent);
+    }
+
+    tr.highlight {
+      outline: 3px solid var(--accent);
+      outline-offset: -3px;
+      background: var(--accent-soft);
+    }
+
     a {
       color: var(--accent);
       text-decoration: none;
@@ -276,6 +302,8 @@
 
     const fileName = (path) => path.split("/").pop();
 
+    const itemId = (item) => `med-${fileName(item.file_path).replace(/\.[^.]+$/, "").toLocaleLowerCase()}`;
+
     const previewPath = (item) => {
       const base = fileName(item.file_path).replace(/\.HEIC$/i, ".jpg");
       return `_previews_full/${encodeURIComponent(item.box)}/${encodeURIComponent(base)}`;
@@ -291,6 +319,33 @@
       item.description,
       item.confidence
     ].join(" ").toLocaleLowerCase();
+
+    function itemUrl(item) {
+      const url = new URL(window.location.href);
+      url.hash = itemId(item);
+      return url.toString();
+    }
+
+    async function copyMedicineLink(id) {
+      const item = state.items.find((entry) => itemId(entry) === id);
+      if (!item) return;
+
+      const text = itemUrl(item);
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        const helper = document.createElement("textarea");
+        helper.value = text;
+        helper.style.position = "fixed";
+        helper.style.left = "-9999px";
+        document.body.appendChild(helper);
+        helper.select();
+        document.execCommand("copy");
+        helper.remove();
+      }
+    }
+
+    window.copyMedicineLink = copyMedicineLink;
 
     function filteredItems() {
       const query = state.query.trim().toLocaleLowerCase();
@@ -315,8 +370,9 @@
     }
 
     function row(item) {
+      const id = itemId(item);
       return `
-        <tr>
+        <tr id="${escapeHtml(id)}">
           <td>
             <a href="${escapeHtml(previewPath(item))}" target="_blank">
               <img class="thumb" src="${escapeHtml(previewPath(item))}" alt="${escapeHtml(item.medicine)}" loading="lazy">
@@ -329,7 +385,12 @@
           <td class="description">${escapeHtml(item.description)}</td>
           <td>${escapeHtml(item.box)}</td>
           <td><span class="confidence ${escapeHtml(item.confidence)}">${escapeHtml(item.confidence)}</span></td>
-          <td><a href="${escapeHtml(sourcePath(item))}" target="_blank">${escapeHtml(fileName(item.file_path))}</a></td>
+          <td>
+            <a href="${escapeHtml(sourcePath(item))}" target="_blank">${escapeHtml(fileName(item.file_path))}</a>
+            <div style="margin-top:8px">
+              <button class="row-link" type="button" onclick="copyMedicineLink('${escapeHtml(id)}')">Copy link</button>
+            </div>
+          </td>
         </tr>
       `;
     }
@@ -351,7 +412,7 @@
                   <th>Описание</th>
                   <th>Коробка</th>
                   <th>Уверенность</th>
-                  <th>Файл</th>
+                  <th>Файл / ссылка</th>
                 </tr>
               </thead>
               <tbody>${items.map(row).join("")}</tbody>
@@ -371,6 +432,19 @@
         renderTable("First box", first),
         renderTable("Second box", second)
       ].join("");
+      focusHashTarget();
+    }
+
+    function focusHashTarget() {
+      const id = decodeURIComponent(window.location.hash.replace(/^#/, ""));
+      if (!id) return;
+
+      const target = document.getElementById(id);
+      if (!target) return;
+
+      document.querySelectorAll("tr.highlight").forEach((row) => row.classList.remove("highlight"));
+      target.classList.add("highlight");
+      target.scrollIntoView({ block: "center" });
     }
 
     async function loadData() {
@@ -378,6 +452,11 @@
       if (!response.ok) throw new Error(`Cannot load medicine_index.json: ${response.status}`);
       const data = await response.json();
       state.items = data.items || [];
+      const params = new URLSearchParams(window.location.search);
+      if (params.has("q")) {
+        state.query = params.get("q") || "";
+        searchInput.value = state.query;
+      }
       render();
     }
 
@@ -395,6 +474,8 @@
       state.confidence = event.target.value;
       render();
     });
+
+    window.addEventListener("hashchange", focusHashTarget);
 
     loadData().catch((error) => {
       empty.style.display = "block";
