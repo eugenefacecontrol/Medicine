@@ -259,11 +259,11 @@
   </header>
 
   <div class="toolbar">
-    <input id="search" type="search" placeholder="Поиск: парацетамол, omeprazole, бинт, First box..." autocomplete="off">
+    <input id="search" type="search" placeholder="Поиск: парацетамол, omeprazole, бинт, BIg box..." autocomplete="off">
     <select id="boxFilter" aria-label="Фильтр по коробке">
       <option value="all">Все коробки</option>
-      <option value="First box">First box</option>
-      <option value="Second box">Second box</option>
+      <option value="First box">BIg box</option>
+      <option value="Second box">Small box</option>
     </select>
     <select id="confidenceFilter" aria-label="Фильтр по уверенности">
       <option value="all">Любая уверенность</option>
@@ -299,6 +299,8 @@
       .replaceAll("<", "&lt;")
       .replaceAll(">", "&gt;")
       .replaceAll("\"", "&quot;");
+
+    const boxLabel = (box) => ({"First box": "BIg box", "Second box": "Small box"})[box] || box;
 
     const fileName = (path) => path.split("/").pop();
 
@@ -363,8 +365,8 @@
       const uncertain = items.filter((item) => item.confidence !== "high").length;
       stats.innerHTML = [
         `<span class="pill">Показано: <strong>${items.length}</strong></span>`,
-        `<span class="pill">First box: <strong>${first}</strong></span>`,
-        `<span class="pill">Second box: <strong>${second}</strong></span>`,
+        `<span class="pill">BIg box: <strong>${first}</strong></span>`,
+        `<span class="pill">Small box: <strong>${second}</strong></span>`,
         `<span class="pill">Нужно проверить: <strong>${uncertain}</strong></span>`
       ].join("");
     }
@@ -383,7 +385,7 @@
             <div class="search-name">${escapeHtml(item.search_name)}</div>
           </td>
           <td class="description">${escapeHtml(item.description)}</td>
-          <td>${escapeHtml(item.box)}</td>
+          <td>${escapeHtml(boxLabel(item.box))}</td>
           <td><span class="confidence ${escapeHtml(item.confidence)}">${escapeHtml(item.confidence)}</span></td>
           <td>
             <a href="${escapeHtml(sourcePath(item))}" target="_blank">${escapeHtml(fileName(item.file_path))}</a>
@@ -400,7 +402,7 @@
       return `
         <section>
           <div class="section-title">
-            <h2>${escapeHtml(box)}</h2>
+            <h2>${escapeHtml(boxLabel(box))}</h2>
             <span>${items.length} позиций</span>
           </div>
           <div class="table-wrap">
