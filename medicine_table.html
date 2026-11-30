@@ -307,6 +307,7 @@
     const itemId = (item) => `med-${fileName(item.file_path).replace(/\.[^.]+$/, "").toLocaleLowerCase()}`;
 
     const previewPath = (item) => {
+      if (/\.(jpe?g|png|webp)$/i.test(item.file_path)) return sourcePath(item);
       const base = fileName(item.file_path).replace(/\.HEIC$/i, ".jpg");
       return `_previews_full/${encodeURIComponent(item.box)}/${encodeURIComponent(base)}`;
     };
