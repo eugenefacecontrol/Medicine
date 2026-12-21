@@ -312,7 +312,8 @@
       return `_previews_full/${encodeURIComponent(item.box)}/${encodeURIComponent(base)}`;
     };
 
-    const sourcePath = (item) => item.file_path.replace("C:/Source/Medicine/", "");
+    // Paths in medicine_index.json are relative to the repository/site root.
+    const sourcePath = (item) => item.file_path;
 
     const searchable = (item) => [
       item.box,
