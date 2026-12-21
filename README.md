@@ -1,100 +1,75 @@
-# Medicine table
+# Medicine — каталог домашней аптечки
 
-В папке лежит локальная таблица аптечки:
+Онлайн-таблица: https://eugenefacecontrol.github.io/Medicine/medicine_table.html
 
-- `medicine_table.html` - страница с поиском, фильтрами, картинками и разделением по коробкам.
-- `medicine_index.json` - данные по лекарствам и соответствие `файл -> название`.
-- `_previews_full/` - JPEG-превью для отображения в таблице.
-- `First box/`, `Second box/` - исходные HEIC-фото.
+## Откуда берутся данные
 
-## GitHub Pages
+`medicine_table.html` — статическая страница GitHub Pages. При открытии она загружает `medicine_index.json` через `fetch()` и показывает карточки лекарств.
 
-Онлайн-версия таблицы:
+`medicine_index.json` — **поисковый индекс (метаданные)**: название, синонимы для поиска, описание, коробка, уверенность в распознавании и путь к фотографии. Он не содержит сами фотографии. Данные в индексе были получены при ручном распознавании фото и корректируются вручную. Загрузка нового файла в GitHub **сама по себе не создаёт запись** в JSON.
 
-```text
-https://eugenefacecontrol.github.io/Medicine/medicine_table.html
+`First box/` и `Second box/` — фотографии лекарств. В `file_path` теперь используются **пути относительно корня репозитория**, а не пути с локального компьютера.
+
+Пример записи:
+
+```json
+{
+  "box": "First box",
+  "file_path": "First box/IMG_5494.jpeg",
+  "medicine": "Ferrum Lek",
+  "search_name": "ferrum lek ferrumlek препарат железа iron железо",
+  "description": "Iron preparation (Ferrum Lek). Check the package for the exact formulation and strength.",
+  "confidence": "medium"
+}
 ```
 
-Для GitHub Pages в репозитории должны быть закоммичены:
+Браузер открывает `First box/IMG_5494.jpeg` **на этом же сайте**.
 
-- `_previews_full/` - картинки для таблицы;
-- `.nojekyll` - чтобы GitHub Pages отдавал папку с `_` в начале имени.
+## Как отображаются фото
 
-## Как запустить
+- Для JPEG, PNG и WebP таблица показывает исходный файл напрямую по `file_path`.
+- Исходные HEIC-фотографии могут не поддерживаться браузерами, поэтому таблица показывает их JPEG-версии из `_previews_full/First box/` или `_previews_full/Second box/`.
+- По ссылке с названием файла открывается исходное фото.
+- Файл `.nojekyll` нужен, чтобы GitHub Pages обслуживал папку `_previews_full` с подчёркиванием в имени.
 
-Открой PowerShell в папке `C:\Source\Medicine` и запусти:
+## Как добавить лекарство
 
-```powershell
-& 'C:\Users\Yauhe\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\python.exe' -m http.server 8021 --bind 127.0.0.1
-```
+1. Добавь снимок в `First box/` или `Second box/`.
+2. В `medicine_index.json` добавь объект с названием, синонимами, описанием и **относительным** `file_path`. Ничего вроде `C:/Source/Medicine/` в нём быть не должно.
+3. Для HEIC желательно также создать JPEG-превью с тем же базовым именем в `_previews_full/<box>/`. Для JPEG это не требуется.
+4. После публикации GitHub Pages найди препарат в таблице по названию или имени фотографии.
 
-Потом открой в браузере:
-
-```text
-http://127.0.0.1:8021/medicine_table.html
-```
+**Важно:** фотографии не распознаются автоматически. Без добавления записи в JSON новое лекарство не появится в списке. В будущем можно автоматизировать поиск новых фото и генерацию черновых записей, но их названия и дозировки всё равно следует проверять.
 
 ## Как пользоваться
 
-- В поле поиска можно писать название, действующее вещество, описание или часть имени файла.
-- Фильтр `Все коробки` переключает между `First box` и `Second box`.
-- Фильтр уверенности помогает найти записи, которые стоит перепроверить: `medium` или `low`.
-- Клик по картинке открывает JPEG-превью крупнее.
-- Клик по имени файла открывает исходный HEIC, если браузер умеет его показывать.
-- Кнопка `Copy link` копирует прямую ссылку на конкретное лекарство. Эту ссылку можно отправить в чат или попросить ChatGPT найти/дать ссылку на лекарство.
+- Поиск работает по названию, действующему веществу (если указано), описанию, коробке и пути к фото.
+- Фильтры позволяют выбрать коробку и степень уверенности.
+- Клик по фото открывает изображение.
+- Кнопка `Copy link` копирует прямую ссылку на запись.
 
-Пример прямой ссылки на строку:
+Например, для Ferrum Lek:
 
-```text
-https://eugenefacecontrol.github.io/Medicine/medicine_table.html#med-img_8957
-```
+https://eugenefacecontrol.github.io/Medicine/medicine_table.html#med-img_5494
 
-Также можно открыть таблицу сразу с поиском:
+Для поиска по названию:
 
-```text
-https://eugenefacecontrol.github.io/Medicine/medicine_table.html?q=цетрин
-```
+https://eugenefacecontrol.github.io/Medicine/medicine_table.html?q=Ferrum%20Lek
 
-## Как быстро запушить изменения
+## Локальный запуск
 
-Если через ChatGPT или руками добавили лекарство/картинки/описание, можно закоммитить и запушить Pages-файлы одной командой:
+Из корня репозитория:
 
 ```powershell
-.\push-pages.ps1 "Add new medicine"
+python -m http.server 8021
 ```
 
-Скрипт делает:
+Затем открой http://127.0.0.1:8021/medicine_table.html
 
-```powershell
-git add medicine_table.html medicine_index.json README.md .gitignore .nojekyll push-pages.ps1 _previews_full "First box" "Second box"
-git commit -m "..."
-git push
-```
+## Публикация изменений
 
-## Если порт занят
+После изменений локальных файлов можно использовать `push-pages.ps1` или обычный `git add` / `git commit` / `git push`. Все файлы должны находиться в GitHub-репозитории, чтобы GitHub Pages мог их показать.
 
-Можно выбрать другой порт, например `8022`:
+## Замечание по медицинской информации
 
-```powershell
-& 'C:\Users\Yauhe\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\python.exe' -m http.server 8022 --bind 127.0.0.1
-```
-
-И открыть:
-
-```text
-http://127.0.0.1:8022/medicine_table.html
-```
-
-## Быстрый поиск без браузера
-
-Например, найти парацетамол:
-
-```powershell
-rg -n "paracetamol|парацетамол" medicine_index.json
-```
-
-Или аллергию:
-
-```powershell
-rg -n "allerg|cetiriz|цетрин|atarax|hydroxyz" medicine_index.json
-```
+Описание и названия в индексе предназначены для поиска препаратов, а не для назначения лечения. Проверяй состав, дозировку и срок годности по фактической упаковке.
